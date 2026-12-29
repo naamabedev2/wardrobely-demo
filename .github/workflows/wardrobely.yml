@@ -18,13 +18,20 @@ permissions:
 concurrency:
   group: wardrobely
   cancel-in-progress: false
+  queue: max
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      initial_sha: ${{ steps.initial.outputs.sha }}
+      published_sha: ${{ steps.published.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Record source commit
+        id: initial
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -47,6 +54,9 @@ jobs:
             git commit -m "Update Wardrobely catalog and archive"
             git push origin main
           fi
+      - name: Record published commit
+        id: published
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Prepare site
         if: vars.WARDROBELY_PUBLISH == 'true'
         run: |
@@ -72,3 +82,57 @@ jobs:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
+
+  telegram:
+    needs: [update, deploy]
+    if: vars.WARDROBELY_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.published_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Telegram connection configuration (no messages)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "::warning::Telegram connection settings are missing. Configure the bot token secret and chat ID."
+          else
+            echo "Telegram connection settings are present. Values are not logged."
+          fi
+      - name: Detect today's newly published look images
+        id: detect
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
+          INITIAL_SHA: ${{ needs.update.outputs.initial_sha }}
+          PUBLISHED_SHA: ${{ needs.update.outputs.published_sha }}
+        run: python scripts/notify_telegram.py prepare
+      - name: Check delivery receipt for this exact batch
+        if: steps.detect.outputs.count != '0'
+        id: receipt
+        uses: actions/cache/restore@v4
+        with:
+          path: .telegram-delivery/receipt
+          key: ${{ steps.detect.outputs.cache_key }}
+      - name: Deliver the new looks in Telegram
+        if: steps.detect.outputs.count != '0' && steps.receipt.outputs.cache-hit != 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || vars.TELEGRAM_CHAT_ID }}
+        run: python scripts/notify_telegram.py send
+      - name: Remember successful delivery
+        if: steps.detect.outputs.count != '0' && steps.receipt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .telegram-delivery/receipt
+          key: ${{ steps.detect.outputs.cache_key }}
