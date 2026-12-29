@@ -1,0 +1,74 @@
+name: Wardrobely — catalog, daily looks & site
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 05:15 winter / 06:15 summer in Israel (UTC 03:15).
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+    inputs:
+      generate:
+        description: Generate 3 AI looks now (requires paid API access)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: wardrobely
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update catalog and archive from image folders
+        run: python scripts/sync_catalog.py
+      - name: Generate today's looks (opt-in only)
+        if: (github.event_name == 'schedule' && vars.WARDROBELY_AUTO_GENERATE == 'true') || (github.event_name == 'workflow_dispatch' && inputs.generate)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          WARDROBELY_IMAGE_MODEL: ${{ vars.WARDROBELY_IMAGE_MODEL }}
+        run: |
+          python -m pip install openai
+          python scripts/generate_daily.py
+      - name: Save the current indexes and new images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wardrobe/catalog.json archive
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Wardrobely catalog and archive"
+            git push origin main
+          fi
+      - name: Prepare site
+        if: vars.WARDROBELY_PUBLISH == 'true'
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+          cp -R assets profile wardrobe archive _site/
+      - name: Configure Pages
+        if: vars.WARDROBELY_PUBLISH == 'true'
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        if: vars.WARDROBELY_PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: vars.WARDROBELY_PUBLISH == 'true'
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
