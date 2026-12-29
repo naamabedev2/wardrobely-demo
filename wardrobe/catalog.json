@@ -1,1 +1,93 @@
-[]
+[
+  {
+    "id": "shirts/01-emerald-tshirt.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/01-emerald-tshirt.webp",
+    "name": "טי־שירט ירוקה",
+    "description": "חולצה קצרה בגוון ירוק אמרלד, עם צווארון עגול וגזרה ישרה."
+  },
+  {
+    "id": "shirts/02-mustard-button-down.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/02-mustard-button-down.webp",
+    "name": "חולצה מכופתרת חרדל",
+    "description": "חולצה ארוכה בגוון חרדל, עם צווארון מכופתר וכיס בחזה."
+  },
+  {
+    "id": "shirts/03-red-ivory-striped-shirt.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/03-red-ivory-striped-shirt.webp",
+    "name": "חולצת פסים אדום ושמנת",
+    "description": "חולצה בעלת שרוולים ארוכים, פסים אופקיים וצווארון עגול."
+  },
+  {
+    "id": "shirts/10-black-tshirt.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/10-black-tshirt.webp",
+    "name": "טי־שירט שחורה",
+    "description": "חולצה שחורה חלקה עם שרוולים קצרים וצווארון עגול."
+  },
+  {
+    "id": "shirts/11-white-tshirt.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/11-white-tshirt.webp",
+    "name": "טי־שירט לבנה",
+    "description": "חולצה לבנה חלקה עם שרוולים קצרים וצווארון עגול."
+  },
+  {
+    "id": "shirts/12-royal-blue-tshirt.webp",
+    "category": "shirts",
+    "image": "wardrobe/shirts/12-royal-blue-tshirt.webp",
+    "name": "טי־שירט כחול רויאל",
+    "description": "חולצה קצרה בגוון כחול רויאל, עם צווארון עגול."
+  },
+  {
+    "id": "pants/04-blue-jeans.webp",
+    "category": "pants",
+    "image": "wardrobe/pants/04-blue-jeans.webp",
+    "name": "ג׳ינס כחול",
+    "description": "מכנסי ג׳ינס כחולים בגזרה ישרה, עם כיסים קדמיים."
+  },
+  {
+    "id": "pants/05-sand-chinos.webp",
+    "category": "pants",
+    "image": "wardrobe/pants/05-sand-chinos.webp",
+    "name": "מכנסי צ׳ינו בגוון חול",
+    "description": "מכנסיים בגוון בז׳ בהיר, בגזרה ישרה עם כיסים אלכסוניים."
+  },
+  {
+    "id": "shoes/06-cream-green-sneakers.webp",
+    "category": "shoes",
+    "image": "wardrobe/shoes/06-cream-green-sneakers.webp",
+    "name": "סניקרס שמנת וירוק",
+    "description": "נעליים נמוכות עם שרוכים, פס ירוק וסוליה בגוון טבעי."
+  },
+  {
+    "id": "shoes/07-cognac-chelsea-boots.webp",
+    "category": "shoes",
+    "image": "wardrobe/shoes/07-cognac-chelsea-boots.webp",
+    "name": "מגפוני צ׳לסי קוניאק",
+    "description": "מגפונים בגוון חום קוניאק, במראה זמש עם גומי בצדדים."
+  },
+  {
+    "id": "shoes/09-black-oxford-shoes.webp",
+    "category": "shoes",
+    "image": "wardrobe/shoes/09-black-oxford-shoes.webp",
+    "name": "נעלי אוקספורד שחורות",
+    "description": "נעלי שרוכים אלגנטיות במראה עור שחור מבריק, עם תפר בקצה."
+  },
+  {
+    "id": "coats/08-plum-coat.webp",
+    "category": "coats",
+    "image": "wardrobe/coats/08-plum-coat.webp",
+    "name": "מעיל שזיף",
+    "description": "מעיל ארוך בגוון שזיף עמוק, עם דשים, שלושה כפתורים וכיסים."
+  },
+  {
+    "id": "coats/13-mens-black-overcoat.webp",
+    "category": "coats",
+    "image": "wardrobe/coats/13-mens-black-overcoat.webp",
+    "name": "מעיל שחור מחויט",
+    "description": "מעיל ארוך שחור בגזרה מחויטת, עם דשים, שלושה כפתורים וכיסים אלכסוניים."
+  }
+]
